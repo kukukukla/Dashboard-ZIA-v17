@@ -1,34 +1,50 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Header from '../components/Header';
 import Sidebar from '../components/Sidebar';
 import MainContent from '../components/MainContent';
-import ExchangeMenu from '../components/ExchangeMenu';
 import { useAuth } from '../context/AuthContext';
+import { backendService, isMetricsPayload } from '../services/backendService';
 import '../styles/Dashboard.css';
 
 function Dashboard() {
   const { logout, user } = useAuth();
-  const [isLoading, setIsLoading] = useState(false);
-  const [data, setData] = useState([]);
+  const [metrics, setMetrics] = useState(null);
+  const [health, setHealth] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [lastUpdated, setLastUpdated] = useState(null);
+
+  const loadDashboard = useCallback(async (signal) => {
+    setIsLoading(true);
+    setError('');
+    const [healthResult, metricsResult] = await Promise.allSettled([
+      backendService.health({ signal }),
+      backendService.metrics({ signal })
+    ]);
+
+    if (signal?.aborted) return;
+    setHealth(healthResult.status === 'fulfilled' ? healthResult.value : null);
+    setMetrics(metricsResult.status === 'fulfilled' && isMetricsPayload(metricsResult.value)
+      ? metricsResult.value : null);
+    const failures = [healthResult, metricsResult].filter((result) => result.status === 'rejected');
+    if (failures.length) setError(failures.map((result) => result.reason.message).join(' '));
+    setLastUpdated(new Date());
+    setIsLoading(false);
+  }, []);
 
   useEffect(() => {
-    const fetchData = async () => {
-      setIsLoading(true);
-      try {
-        setData([
-          { id: 1, title: 'Métrica 1', value: 100 },
-          { id: 2, title: 'Métrica 2', value: 200 },
-          { id: 3, title: 'Métrica 3', value: 150 }
-        ]);
-      } catch (error) {
-        console.error('Erro ao carregar dados:', error);
-      } finally {
-        setIsLoading(false);
-      }
+    const controller = new AbortController();
+    loadDashboard(controller.signal);
+    const timer = window.setInterval(() => loadDashboard(), 30000);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
     };
+  }, [loadDashboard]);
 
-    fetchData();
-  }, []);
+  const healthStatus = health && typeof health === 'object'
+    ? (health.status ?? health.health ?? 'Resposta recebida')
+    : health !== null ? 'Resposta recebida' : 'Indisponível';
 
   return (
     <div className="dashboard">
@@ -36,8 +52,13 @@ function Dashboard() {
       <div className="dashboard-container">
         <Sidebar />
         <div className="dashboard-content">
-          <MainContent data={data} isLoading={isLoading} />
-          <ExchangeMenu />
+          <MainContent metrics={metrics} healthStatus={healthStatus} isLoading={isLoading}
+            error={error} lastUpdated={lastUpdated} onRefresh={() => loadDashboard()} />
+          <section className="integration-notice" aria-labelledby="exchange-integration-title">
+            <h2 id="exchange-integration-title">Integração com exchange indisponível</h2>
+            <p>O repositório não contém rotas do backend nem comprovação de Credential Vault/KMS. O envio de chaves foi desabilitado para evitar exposição de credenciais.</p>
+            <p>Não há operações de trading, ordens ou acesso direto à exchange nesta interface.</p>
+          </section>
         </div>
       </div>
     </div>
