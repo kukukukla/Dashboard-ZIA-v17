@@ -8,14 +8,16 @@
     "frontend_framework": "React 18 + Vite 5"
   },
   "tests": [
-    { "name": "npm run build", "status": "passed", "result": "Vite 5.4.21; 103 módulos transformados; dist gerado sem erros (1.16s)." },
+    { "name": "npm run build", "status": "passed", "result": "Vite 5.4.21; 103 módulos transformados; dist gerado sem erros (1.22s)." },
+    { "name": "node --check scripts/check-backend-compatibility.mjs", "status": "passed", "result": "Script do smoke test sem erros sintáticos." },
+    { "name": "smoke test com servidor mock local", "status": "passed_mock_only", "result": "HTTP 200 e JSON válido para health/metrics; campos obrigatórios configurados presentes. Não testa Backend real." },
     { "name": "git diff --check", "status": "passed", "result": "Sem erros de whitespace." },
-    { "name": "backend integration", "status": "not_run", "reason": "Backend/API não incluídos no repositório" },
+    { "name": "backend integration", "status": "not_run", "reason": "URL/repositório/branch do Backend alvo ainda não informados" },
     { "name": "browser E2E", "status": "not_run", "reason": "Nenhum ambiente backend/autenticação configurado" },
     { "name": "financial operations", "status": "not_run", "reason": "Não autorizado nem disponível; nenhuma operação submetida" }
   ],
   "limitations": [
-    "GET / e GET /metrics derivam do snapshot frontend e não foram confirmados no servidor.",
+    "GET / e GET /metrics são caminhos candidatos configuráveis derivados do snapshot frontend; ainda não foram confirmados no servidor alvo.",
     "Nenhum screenshot ou teste visual foi produzido."
   ]
 }

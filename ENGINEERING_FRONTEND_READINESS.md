@@ -7,9 +7,11 @@
 - Cliente REST centralizado somente para leituras candidatas GET `/` e GET `/metrics` descritas pelo snapshot frontend.
 - Erro, loading, timeout, refresh e valor ausente aparecem explicitamente.
 - Chaves de exchange e envio de senha/token removidos do fluxo atual.
+- Rotas base configuráveis e smoke test HTTP/JSON preparado; validado apenas contra servidor mock local.
 
 ### Critérios ainda não atendidos
 - Backend source/OpenAPI e contratos executáveis indisponíveis.
+- Teste contra Backend real aguarda URL, branch, rotas e schemas do repositório correto.
 - Autenticação/ autorização e dados privados não integrados.
 - Market, AI, trading decision, portfolio, execution, risk e system monitoring não implementados.
 - WebSocket não verificado nem habilitado.

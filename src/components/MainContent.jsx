@@ -36,7 +36,7 @@ function MainContent({ metrics, healthStatus, isLoading, error, lastUpdated, onR
 
       {error && <div className="backend-error" role="alert">
         <strong>Falha de integração.</strong> {error}
-        <p>Confirme VITE_API_URL e verifique os contratos GET / e GET /metrics no servidor.</p>
+        <p>Confirme VITE_API_URL, VITE_HEALTH_ENDPOINT e VITE_METRICS_ENDPOINT contra as rotas do servidor.</p>
       </div>}
 
       {isLoading && !metrics ? <div className="loading" role="status">Consultando backend…</div> : (

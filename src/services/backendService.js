@@ -1,6 +1,8 @@
 import axios from 'axios';
 
 const baseURL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '');
+const healthEndpoint = import.meta.env.VITE_HEALTH_ENDPOINT || '/';
+const metricsEndpoint = import.meta.env.VITE_METRICS_ENDPOINT || '/metrics';
 
 const client = axios.create({
   baseURL,
@@ -33,8 +35,10 @@ async function get(path, config) {
 // A implementação do servidor não está versionada aqui; valide o contrato no backend.
 export const backendService = {
   baseURL,
-  health: (config) => get('/', config),
-  metrics: (config) => get('/metrics', config)
+  healthEndpoint,
+  metricsEndpoint,
+  health: (config) => get(healthEndpoint, config),
+  metrics: (config) => get(metricsEndpoint, config)
 };
 
 export function isMetricsPayload(value) {
